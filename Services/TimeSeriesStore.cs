@@ -49,9 +49,11 @@ namespace RAM100_PRISM_2.Services
                     Ch1 DOUBLE,
                     Ch2 DOUBLE,
                     Ch3 DOUBLE,
-                    Ch4 DOUBLE
+                    Ch4 DOUBLE,
+                    MeasuredFrequency DOUBLE DEFAULT 0,
+                    AmplitudeMm DOUBLE DEFAULT 0
                 );
-                CREATE INDEX IF NOT EXISTS idx_accel_seq_capture 
+                CREATE INDEX IF NOT EXISTS idx_accel_seq_capture
                     ON AccelerationData(SequenceId, CaptureIndex);
             ";
             cmd.ExecuteNonQuery();
@@ -103,7 +105,7 @@ namespace RAM100_PRISM_2.Services
                 using var appender = duckConn.CreateAppender("AccelerationData");
 
                 using var readCmd = sqliteConn.CreateCommand();
-                readCmd.CommandText = "SELECT SequenceId, Timestamp, CaptureIndex, Frequency, Intensity, Ch1, Ch2, Ch3, Ch4 FROM AccelerationData ORDER BY SequenceId, CaptureIndex";
+                readCmd.CommandText = "SELECT SequenceId, Timestamp, CaptureIndex, Frequency, Intensity, Ch1, Ch2, Ch3, Ch4, 0, 0 FROM AccelerationData ORDER BY SequenceId, CaptureIndex";
 
                 using var reader = readCmd.ExecuteReader();
                 long migrated = 0;
@@ -161,6 +163,8 @@ namespace RAM100_PRISM_2.Services
                 row.AppendValue(d.Ch2Value);
                 row.AppendValue(d.Ch3Value);
                 row.AppendValue(d.Ch4Value);
+                row.AppendValue(d.MeasuredFrequency);
+                row.AppendValue(d.AmplitudeMm);
                 row.EndRow();
             }
             trans.Commit();
@@ -181,6 +185,7 @@ namespace RAM100_PRISM_2.Services
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 SELECT Timestamp, CaptureIndex, Frequency, Intensity, Ch1, Ch2, Ch3, Ch4,
+                       MeasuredFrequency, AmplitudeMm,
                        COUNT(*) OVER() as TotalCount
                 FROM AccelerationData
                 WHERE SequenceId = $sid
@@ -197,7 +202,7 @@ namespace RAM100_PRISM_2.Services
             {
                 if (!gotTotal)
                 {
-                    total = reader.GetInt32(8);
+                    total = reader.GetInt32(10);
                     gotTotal = true;
                 }
 
@@ -210,7 +215,9 @@ namespace RAM100_PRISM_2.Services
                     Ch1Value = reader.GetDouble(4),
                     Ch2Value = reader.GetDouble(5),
                     Ch3Value = reader.GetDouble(6),
-                    Ch4Value = reader.GetDouble(7)
+                    Ch4Value = reader.GetDouble(7),
+                    MeasuredFrequency = reader.GetDouble(8),
+                    AmplitudeMm = reader.GetDouble(9)
                 });
             }
 

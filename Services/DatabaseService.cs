@@ -160,6 +160,8 @@ namespace RAM100_PRISM_2.Services
             try { using var mc = conn.CreateCommand(); mc.CommandText = "ALTER TABLE DataSequences ADD COLUMN MaxCh3 REAL DEFAULT 0"; mc.ExecuteNonQuery(); } catch { }
             try { using var mc = conn.CreateCommand(); mc.CommandText = "ALTER TABLE DataSequences ADD COLUMN MaxCh4 REAL DEFAULT 0"; mc.ExecuteNonQuery(); } catch { }
             try { using var mc = conn.CreateCommand(); mc.CommandText = "ALTER TABLE DataSequences ADD COLUMN RecipeContent TEXT DEFAULT ''"; mc.ExecuteNonQuery(); } catch { }
+            try { using var mc = conn.CreateCommand(); mc.CommandText = "ALTER TABLE AccelerationData ADD COLUMN MeasuredFrequency REAL DEFAULT 0"; mc.ExecuteNonQuery(); } catch { }
+            try { using var mc = conn.CreateCommand(); mc.CommandText = "ALTER TABLE AccelerationData ADD COLUMN AmplitudeMm REAL DEFAULT 0"; mc.ExecuteNonQuery(); } catch { }
         }
 
         /// <summary>
@@ -258,9 +260,9 @@ namespace RAM100_PRISM_2.Services
                     conn.Open();
                     using var trans = conn.BeginTransaction();
                     using var cmd = conn.CreateCommand();
-                    cmd.CommandText = @"INSERT INTO AccelerationData 
-                    (SequenceId, Timestamp, CaptureIndex, Frequency, Intensity, Ch1, Ch2, Ch3, Ch4) 
-                    VALUES (@sid, @t, @idx, @f, @i, @v1, @v2, @v3, @v4)";
+                    cmd.CommandText = @"INSERT INTO AccelerationData
+                    (SequenceId, Timestamp, CaptureIndex, Frequency, Intensity, Ch1, Ch2, Ch3, Ch4, MeasuredFrequency, AmplitudeMm)
+                    VALUES (@sid, @t, @idx, @f, @i, @v1, @v2, @v3, @v4, @mf, @am)";
 
                     var pSid = cmd.Parameters.Add("@sid", SqliteType.Integer);
                     var pT = cmd.Parameters.Add("@t", SqliteType.Real);
@@ -271,6 +273,8 @@ namespace RAM100_PRISM_2.Services
                     var pV2 = cmd.Parameters.Add("@v2", SqliteType.Real);
                     var pV3 = cmd.Parameters.Add("@v3", SqliteType.Real);
                     var pV4 = cmd.Parameters.Add("@v4", SqliteType.Real);
+                    var pMf = cmd.Parameters.Add("@mf", SqliteType.Real);
+                    var pAm = cmd.Parameters.Add("@am", SqliteType.Real);
 
 
                     foreach (var d in dataList)
@@ -282,6 +286,8 @@ namespace RAM100_PRISM_2.Services
                         pI.Value = d.Intensity;
                         pV1.Value = d.Ch1Value; pV2.Value = d.Ch2Value;
                         pV3.Value = d.Ch3Value; pV4.Value = d.Ch4Value;
+                        pMf.Value = d.MeasuredFrequency;
+                        pAm.Value = d.AmplitudeMm;
                         cmd.ExecuteNonQuery();
                     }
                     trans.Commit();
