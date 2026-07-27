@@ -150,12 +150,12 @@
                     <TextBlock Text="g" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="18" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,10,20,10"/>
 
                     <!-- 实测频率和振幅 -->
-                    <TextBlock Text="频率:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextMutedBrush}" Margin="0,10,4,10"/>
+                    <TextBlock Text="频率:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextMutedBrush}" Margin="4,0"/>
                     <TextBlock Text="{Binding DisplayMeasuredFrequency, StringFormat=F2}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" FontFamily="Consolas" Margin="0,0,3,0"/>
                     <TextBlock Text="Hz" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,12,0"/>
 
-                    <TextBlock Text="振幅:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextMutedBrush}" Margin="0,10,4,10"/>
-                    <TextBlock Text="{Binding DisplayAmplitudeMm, StringFormat=F4}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" FontFamily="Consolas" Margin="0,0,3,0"/>
+                    <TextBlock Text="振幅:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextMutedBrush}" Margin="4,0"/>
+                    <TextBlock Text="{Binding DisplayAmplitudeMm, StringFormat=F2}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" FontFamily="Consolas" Margin="0,0,3,0"/>
                     <TextBlock Text="mm" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,10,0,10"/>
                 </StackPanel>
 
