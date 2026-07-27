@@ -54,6 +54,16 @@ namespace RAM100_PRISM_2.Services
         /// 获取4个通道中的最大值
         /// </summary>
         public double MaxValue => Math.Max(Math.Max(Ch1Value, Ch2Value), Ch3Value);
+
+        /// <summary>
+        /// 实测频率（Hz），来自FFT分析
+        /// </summary>
+        public double MeasuredFrequency { get; set; }
+
+        /// <summary>
+        /// 振幅（mm），来自加速度信号计算
+        /// </summary>
+        public double AmplitudeMm { get; set; }
     }
 
     public interface IDataAcquisitionService : INotifyPropertyChanged
@@ -78,6 +88,7 @@ namespace RAM100_PRISM_2.Services
         private readonly IDatabaseService _dbService;
         private readonly ITimeSeriesStore _timeSeriesStore;
         private readonly IMotorControlService _motorService; // 引入电机控制
+        private readonly SignalAnalysisService _signalAnalysis;
         private long? _currentSequenceId;
         private string _currentMode = "";
         private string _currentRecipeContent = "";
@@ -204,6 +215,9 @@ namespace RAM100_PRISM_2.Services
             _eventAggregator.GetEvent<DataRecordingStateEvent>().Subscribe(OnRecordingStateChanged);
             _logger = logger; // 构造函数注入
 
+            // 初始化信号分析服务（8192Hz采样率，2048点FFT，100ms分析间隔）
+            _signalAnalysis = new SignalAnalysisService(SAMPLE_RATE_HZ, 2048, 100);
+
             _logger.Info("数据采集服务已启动");
 
             LoadSensorConfig();
@@ -273,12 +287,14 @@ namespace RAM100_PRISM_2.Services
             if (_runTask != null && !_runTask.IsCompleted) return;
             _cts = new CancellationTokenSource();
             _runTask = Task.Run(() => ListenAsync(_cts.Token));
+            _signalAnalysis.StartAnalysis();
         }
 
         public void StopSystem()
         {
             _cts?.Cancel();
             CleanupSession();
+            _signalAnalysis.StopAnalysis();
         }
 
         public void SetExperimentMode(string mode, string presetName = "", string recipeContent = "")
@@ -516,6 +532,9 @@ namespace RAM100_PRISM_2.Services
                 int m1 = 0, m2 = 0, m3 = 0;
                 double m4 = 0.0;
 
+                // 收集本包所有Ch1原始值用于信号分析
+                var ch1RawSamples = new List<double>();
+
                 for (int i = 0; i < sampleCount; i++)
                 {
                     int offset = 7 + i * 8;
@@ -530,6 +549,9 @@ namespace RAM100_PRISM_2.Services
                     if (Math.Abs(r1) > m1) m1 = Math.Abs(r1);
                     if (Math.Abs(r2) > m2) m2 = Math.Abs(r2);
                     if (Math.Abs(r3) > m3) m3 = Math.Abs(r3);
+
+                    // 收集Ch1加速度值用于信号分析
+                    ch1RawSamples.Add(Math.Abs(r1) * _f1);
 
                     // 对第四通道直接使用处理后的值（不取最大值）
                     double ch4Value = ProcessCh4Value(r4);
@@ -567,10 +589,20 @@ namespace RAM100_PRISM_2.Services
                     }
                 }
 
+                // 将Ch1数据送入信号分析服务（异步计算，不阻塞采样）
+                if (ch1RawSamples.Count > 0)
+                {
+                    _signalAnalysis.FeedData(ch1RawSamples.ToArray());
+                }
+
                 // 显示：使用峰值数据，按 DisplayInterval 节流
                 long displayIndex = Interlocked.Read(ref _captureIndex);
                 if (DisplayInterval > 0 && displayIndex % DisplayInterval < sampleCount)
                 {
+                    // 读取信号分析结果（volatile字段，线程安全）
+                    double measuredFreq = _signalAnalysis.DominantFrequency;
+                    double amplitudeMm = _signalAnalysis.AmplitudeMm;
+
                     var displayData = new AccelerationData
                     {
                         Timestamp = new DateTime(Interlocked.Read(ref _lastTimestampTicks)),
@@ -580,7 +612,9 @@ namespace RAM100_PRISM_2.Services
                         Ch1Value = m1 * _f1,
                         Ch2Value = m2 * _f2,
                         Ch3Value = m3 * _f3,
-                        Ch4Value = m4 // 显示处理后的值
+                        Ch4Value = m4, // 显示处理后的值
+                        MeasuredFrequency = measuredFreq,
+                        AmplitudeMm = amplitudeMm
                     };
                     if (displayData.Ch1Value > _maxCh1) _maxCh1 = displayData.Ch1Value;
                     if (displayData.Ch2Value > _maxCh2) _maxCh2 = displayData.Ch2Value;
@@ -679,6 +713,7 @@ namespace RAM100_PRISM_2.Services
             _eventAggregator.GetEvent<DataRecordingStateEvent>().Unsubscribe(OnRecordingStateChanged);
             _cts?.Cancel();
             CleanupSession();
+            _signalAnalysis?.Dispose();
             _dataChannel.Writer.TryComplete();
             _dbConn?.Dispose();
             debugLogWriter?.Dispose();

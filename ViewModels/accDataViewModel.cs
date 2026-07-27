@@ -53,6 +53,14 @@ namespace RAM100_PRISM_2.ViewModels
         private double _frequency;
         public double Frequency { get => _frequency; set => SetProperty(ref _frequency, value); }
 
+        // 新增：实测频率（FFT分析结果）
+        private double _measuredFrequency;
+        public double MeasuredFrequency { get => _measuredFrequency; set => SetProperty(ref _measuredFrequency, value); }
+
+        // 新增：振幅（mm，信号分析结果）
+        private double _amplitudeMm;
+        public double AmplitudeMm { get => _amplitudeMm; set => SetProperty(ref _amplitudeMm, value); }
+
         // --- -----通道可见性控制----- ---
         // --- 辅助属性：计算当前有几个通道是开着的 ---
         private int ActiveChannelCount =>
@@ -204,6 +212,8 @@ namespace RAM100_PRISM_2.ViewModels
                 // 同步用于界面缓冲显示的值，保证温度与加速度的显示刷新频率一致
                 DisplayResultValue = ResultValue;
                 DisplayTemperature = Temperature;
+                DisplayMeasuredFrequency = MeasuredFrequency;
+                DisplayAmplitudeMm = AmplitudeMm;
             };
             _displayUpdateTimer.Start();
 
@@ -307,6 +317,22 @@ namespace RAM100_PRISM_2.ViewModels
             set => SetProperty(ref _displayTemperature, value);
         }
 
+        // 缓冲显示的实测频率
+        private double _displayMeasuredFrequency;
+        public double DisplayMeasuredFrequency
+        {
+            get => _displayMeasuredFrequency;
+            set => SetProperty(ref _displayMeasuredFrequency, value);
+        }
+
+        // 缓冲显示的振幅
+        private double _displayAmplitudeMm;
+        public double DisplayAmplitudeMm
+        {
+            get => _displayAmplitudeMm;
+            set => SetProperty(ref _displayAmplitudeMm, value);
+        }
+
         // --- 数据包 ---
         private AccelerationData _latestDataPacket;
 
@@ -358,6 +384,10 @@ namespace RAM100_PRISM_2.ViewModels
 
                 // 同步频率显示（与加速度一起更新）
                 Frequency = _latestDataPacket.Frequency;
+
+                // 同步信号分析结果
+                MeasuredFrequency = _latestDataPacket.MeasuredFrequency;
+                AmplitudeMm = _latestDataPacket.AmplitudeMm;
 
                 // 投票算法计算合成加速度（用户模式使用）
                 // CH4 为温度通道，不参与加速度投票计算
