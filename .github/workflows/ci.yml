@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    strategy:
+      matrix:
+        platform: [AnyCPU, x64]
+        configuration: [Release]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore RAM100_PRISM_2.csproj
+
+      - name: Build
+        run: dotnet build RAM100_PRISM_2.csproj --configuration ${{ matrix.configuration }} --platform ${{ matrix.platform }} --no-restore
+
+      - name: Upload build artifact
+        if: matrix.configuration == 'Release' && matrix.platform == 'AnyCPU'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAM2000-build-${{ matrix.platform }}
+          path: |
+            **/bin/${{ matrix.platform }}/${{ matrix.configuration }}/
+            !**/bin/${{ matrix.platform }}/${{ matrix.configuration }}/**/*.pdb
+          retention-days: 30

@@ -1,0 +1,160 @@
+<Window x:Class="RAM100_PRISM_2.Views.PopupTextKeyboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="虚拟键盘" 
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SizeToContent="WidthAndHeight"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <!-- 字母按钮样式 -->
+        <Style x:Key="LetterButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="45"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Background" Value="#ECF0F1"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="#BDC3C7"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#D6DBDF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#AEB6BF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 功能按钮样式 -->
+        <Style x:Key="FunctionButtonStyle" TargetType="Button" BasedOn="{StaticResource LetterButtonStyle}">
+            <Setter Property="Background" Value="#4CD964"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#2980B9"/>
+            <Setter Property="Width" Value="70"/>
+        </Style>
+
+        <!-- 删除按钮样式 -->
+        <Style x:Key="DeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource FunctionButtonStyle}">
+            <Setter Property="Background" Value="#E74C3C"/>
+            <Setter Property="BorderBrush" Value="#C0392B"/>
+        </Style>
+
+        <!-- 确认按钮样式 -->
+        <Style x:Key="ConfirmButtonStyle" TargetType="Button" BasedOn="{StaticResource FunctionButtonStyle}">
+            <Setter Property="Background" Value="#4CD964"/>
+            <Setter Property="BorderBrush" Value="#1E8449"/>
+        </Style>
+
+        <!-- 空格按钮样式 -->
+        <Style x:Key="SpaceButtonStyle" TargetType="Button" BasedOn="{StaticResource LetterButtonStyle}">
+            <Setter Property="Width" Value="200"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{Binding BackgroundColor, Mode=OneWay, TargetNullValue=Gray}" 
+            CornerRadius="10" 
+            Padding="10"
+            BorderBrush="#555555" 
+            BorderThickness="2">
+        <StackPanel>
+            <!-- 显示当前输入 -->
+            <TextBox x:Name="InputTextBox"
+                     FontSize="24"
+                     IsReadOnly="True"
+                     Focusable="True"
+                     Background="White"
+                     Foreground="Black"
+                     Padding="10,5"
+                     Margin="0,0,0,10"
+                     TextAlignment="Left"
+                     BorderBrush="#DDDDDD"
+                     BorderThickness="1"/>
+
+            <!-- 字母键盘布局 -->
+            <StackPanel>
+                <!-- 第一行: 数字 1-9 0 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="1" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="2" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="3" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="4" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="5" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="6" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="7" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="8" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="9" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="0" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                </StackPanel>
+
+                <!-- 第三行: Q W E R T Y U I O P -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5">
+                    <Button Content="Q" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="W" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="E" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="R" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="T" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="Y" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="U" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="I" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="O" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="P" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                </StackPanel>
+
+                <!-- 第四行: A S D F G H J K L -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5">
+                    <Button Content="A" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="S" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="D" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="F" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="G" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="H" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="J" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="K" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="L" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                </StackPanel>
+
+                <!-- 第五行: Z X C V B N M 退格 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5">
+                    <Button Content="Z" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="X" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="C" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="V" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="B" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="N" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="M" Style="{StaticResource LetterButtonStyle}" Click="LetterButton_Click"/>
+                    <Button Content="退格" Style="{StaticResource DeleteButtonStyle}" Click="BackspaceButton_Click"/>
+                </StackPanel>
+
+                <!-- 第六行: 切换大小写 空格 清空 确认 取消 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
+                    <Button x:Name="ShiftButton" Content="切换" Style="{StaticResource FunctionButtonStyle}" Click="ShiftButton_Click"/>
+                    <Button Content="空格" Style="{StaticResource SpaceButtonStyle}" Click="SpaceButton_Click"/>
+                    <Button Content="清空" Style="{StaticResource DeleteButtonStyle}" Click="ClearButton_Click"/>
+                    <Button Content="确认" Style="{StaticResource ConfirmButtonStyle}" Click="ConfirmButton_Click"/>
+                    <Button Content="取消" Style="{StaticResource FunctionButtonStyle}" Click="CancelButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

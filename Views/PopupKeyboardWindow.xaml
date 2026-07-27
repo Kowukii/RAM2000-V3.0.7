@@ -1,0 +1,130 @@
+<Window x:Class="RAM100_PRISM_2.Views.PopupKeyboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="虚拟键盘" 
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SizeToContent="WidthAndHeight"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <!-- 数字按钮样式 -->
+        <Style x:Key="NumberButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="60"/>
+            <Setter Property="Height" Value="60"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Background" Value="#ECF0F1"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="#BDC3C7"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#D6DBDF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#AEB6BF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 功能按钮样式 -->
+        <Style x:Key="FunctionButtonStyle" TargetType="Button" BasedOn="{StaticResource NumberButtonStyle}">
+            <Setter Property="Background" Value="#4CD964"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#2980B9"/>
+            <Setter Property="Width" Value="80"/>
+        </Style>
+
+        <!-- 删除按钮样式 -->
+        <Style x:Key="DeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource FunctionButtonStyle}">
+            <Setter Property="Background" Value="#E74C3C"/>
+            <Setter Property="BorderBrush" Value="#C0392B"/>
+        </Style>
+
+        <!-- 确认按钮样式 -->
+        <Style x:Key="ConfirmButtonStyle" TargetType="Button" BasedOn="{StaticResource FunctionButtonStyle}">
+            <Setter Property="Background" Value="#4CD964"/>
+            <Setter Property="BorderBrush" Value="#1E8449"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{Binding BackgroundColor, Mode=OneWay, TargetNullValue=Gray}" 
+            CornerRadius="10" 
+            Padding="10"
+            BorderBrush="#555555" 
+            BorderThickness="2">
+        <StackPanel>
+            <!-- 显示当前输入 -->
+            <TextBox x:Name="InputTextBox"
+                     FontSize="24"
+                     IsReadOnly="True"
+                     Focusable="True"
+                     Background="White"
+                     Foreground="Black"
+                     Padding="10,5"
+                     Margin="0,0,0,10"
+                     TextAlignment="Right"
+                     BorderBrush="#DDDDDD"
+                     BorderThickness="1"/>
+
+            <!-- 数字键盘布局 -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 第一行: 7 8 9 退格 -->
+                <Button Grid.Row="0" Grid.Column="0" Content="7" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="0" Grid.Column="1" Content="8" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="0" Grid.Column="2" Content="9" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="0" Grid.Column="3" Content="退格" Style="{StaticResource DeleteButtonStyle}" Click="BackspaceButton_Click"/>
+
+                <!-- 第二行: 4 5 6 清空 -->
+                <Button Grid.Row="1" Grid.Column="0" Content="4" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="1" Grid.Column="1" Content="5" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="1" Grid.Column="2" Content="6" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="1" Grid.Column="3" Content="清空" Style="{StaticResource DeleteButtonStyle}" Click="ClearButton_Click"/>
+
+                <!-- 第三行: 1 2 3 确认 -->
+                <Button Grid.Row="2" Grid.Column="0" Content="1" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="2" Grid.Column="1" Content="2" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="2" Grid.Column="2" Content="3" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="2" Grid.Column="3" Content="确认" Style="{StaticResource ConfirmButtonStyle}" Click="ConfirmButton_Click"/>
+
+                <!-- 第四行: . 0 - 取消 -->
+                <Button Grid.Row="3" Grid.Column="0" Content="." Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click" x:Name="DecimalButton"/>
+                <Button Grid.Row="3" Grid.Column="1" Content="0" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click"/>
+                <Button Grid.Row="3" Grid.Column="2" Content="-" Style="{StaticResource NumberButtonStyle}" Click="NumberButton_Click" x:Name="NegativeButton"/>
+                <Button Grid.Row="3" Grid.Column="3" Content="取消" Style="{StaticResource FunctionButtonStyle}" Click="CancelButton_Click"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

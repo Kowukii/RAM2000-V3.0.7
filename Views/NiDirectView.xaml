@@ -1,0 +1,33 @@
+﻿<UserControl x:Class="RAM100_PRISM_2.Views.NiDirectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ScottPlot="clr-namespace:ScottPlot;assembly=ScottPlot.WPF"
+             mc:Ignorable="d">
+    <Grid Background="Black">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="1*"/>
+            <RowDefinition Height="3*"/>
+            <RowDefinition Height="1*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部状态 -->
+        <StackPanel Margin="10" Orientation="Horizontal">
+            <TextBlock Text="{Binding ConnectionStatus}" Margin="10,0"/>
+            <TextBlock Text="当前值: "/>
+            <TextBlock Text="{Binding CurrentValue, StringFormat={}{0:F4} G}" Foreground="Red" FontWeight="Bold"/>
+        </StackPanel>
+
+        <!-- ScottPlot 图表 -->
+        <Border Grid.Row="1" Background="White" Margin="10" CornerRadius="3">
+            <ScottPlot:WpfPlot Name="NiPlot" />
+        </Border>
+
+        <!-- 按钮 -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+            <Button Content="开始采集" Command="{Binding StartHardwareCommand}" Width="100" Margin="5"/>
+            <Button Content="停止采集" Command="{Binding StopHardwareCommand}" Width="100" Margin="5"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

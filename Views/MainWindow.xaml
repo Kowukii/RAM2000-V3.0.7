@@ -1,0 +1,164 @@
+﻿<Window x:Class="RAM100_PRISM_2.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:prism="http://prismlibrary.com/"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:converters="clr-namespace:RAM100_PRISM_2.Converters"
+        prism:ViewModelLocator.AutoWireViewModel="True"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="13"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        Title="{Binding Title}" Height="800" Width="1280"
+        WindowStyle="None"
+        Icon="/images/ram_icon.png"
+        AllowsTransparency="True"
+        WindowState="Maximized"
+
+        >
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+
+        <!-- 截图闪光动画 -->
+        <Storyboard x:Key="ScreenshotFlashStoryboard">
+            <DoubleAnimation Storyboard.TargetName="ScreenshotFlashBorder"
+                           Storyboard.TargetProperty="Opacity"
+                           From="0"
+                           To="0.8"
+                           Duration="0:0:0.05"
+                           AutoReverse="True"
+                           RepeatBehavior="1x"/>
+        </Storyboard>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60" />
+            <RowDefinition  />
+        </Grid.RowDefinitions>
+
+        <!-- 截图闪光动画覆盖层 -->
+        <Border Grid.RowSpan="2"
+                x:Name="ScreenshotFlashBorder"
+                Background="White"
+                Opacity="0"
+                Panel.ZIndex="9999"
+                IsHitTestVisible="False"/>
+
+
+        <Grid Background="#F5F5F5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <!-- 左侧按钮组 -->
+                <ColumnDefinition Width="*" />
+                <!-- 中间空白，用于将时间显示推到中间 -->
+                <ColumnDefinition Width="*" />
+                <!-- 右侧空白，用于平衡 -->
+                <ColumnDefinition Width="Auto" />
+                <!-- 右侧关闭按钮 -->
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧按钮组 -->
+            <StackPanel Orientation="Horizontal"
+                        Grid.Column="0">
+                <Button
+                        FontWeight="UltraLight"
+                        Content="返回"
+                        Command="{Binding GoBackCommand}"
+                        Margin="5,0,5,0"
+                        Height="50"
+                        Width="100"
+                        FontSize="25">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBackButtonVisible}" Value="False">
+                                    <Setter Property="Background" Value="#F5F5F5"/>
+                                    <Setter Property="Foreground" Value="#F5F5F5"/>
+                                    <Setter Property="BorderBrush" Value="#F5F5F5"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Effect" Value="{x:Null}"/>
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+
+            <!-- 中间层Grid，让时间始终居中 -->
+            <Grid Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentTime, Mode=OneWay}"
+                           FontSize="24"
+                           Foreground="Black"
+                           Margin="0, 5"
+                           Cursor="Hand"
+                           ToolTip="双击截图">
+                    <TextBlock.InputBindings>
+                        <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ScreenshotCommand}"/>
+                    </TextBlock.InputBindings>
+                </TextBlock>
+            </Grid>
+
+            <!--右侧按钮组-->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0,10,0">
+                <Button Width="56" Height="36" Cursor="Hand"
+                        Command="{Binding OpenRemoteCommand}"
+                        ToolTip="Remote Control"
+                        Background="#ffffff" Foreground="#0066cc"
+                        BorderThickness="0">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="6"/>
+                        </Style>
+                    </Button.Resources>
+                    <TextBlock Text="&#xE701;" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Button>
+                <!--关机按钮（单击弹窗 / 双击退出）-->
+                <Button x:Name="ShutdownArea" Width="56" Height="36" Cursor="Hand"
+                        Background="#ffffff" Foreground="#1d1d1f" BorderThickness="0"
+                        ToolTip="Shutdown" Click="ShutdownArea_Click">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="6"/>
+                        </Style>
+                    </Button.Resources>
+                    <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <ContentControl Grid.Row="1" prism:RegionManager.RegionName="ContentRegion">
+            
+        </ContentControl>
+
+        <!-- Shutdown overlay -->
+        <Border x:Name="ShutdownOverlay" Grid.RowSpan="2" Background="#CC000000"
+                Visibility="Collapsed" Panel.ZIndex="10000"
+                PreviewMouseDown="ShutdownOverlay_PreviewMouseDown" PreviewMouseUp="ShutdownOverlay_PreviewMouseUp">
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Ring background -->
+                <Ellipse x:Name="ShutdownRingBg" Width="130" Height="130"
+                         Stroke="#333" StrokeThickness="6" Fill="#1a1a1a"/>
+                <!-- Animated ring -->
+                <Ellipse x:Name="ShutdownRing" Width="130" Height="130"
+                         Stroke="#ff3b30" StrokeThickness="6" Fill="Transparent"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform Angle="-90"/>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+                <TextBlock x:Name="ShutdownText" Text="长按关机"
+                           FontSize="16" FontWeight="SemiBold" Foreground="#ffffff"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+        
+    </Grid>
+</Window>
