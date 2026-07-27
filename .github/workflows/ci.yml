@@ -10,11 +10,6 @@ jobs:
   build:
     runs-on: windows-latest
 
-    strategy:
-      matrix:
-        platform: [AnyCPU, x64]
-        configuration: [Release]
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,14 +23,13 @@ jobs:
         run: dotnet restore RAM100_PRISM_2.csproj
 
       - name: Build
-        run: dotnet build RAM100_PRISM_2.csproj --configuration ${{ matrix.configuration }} --platform ${{ matrix.platform }} --no-restore
+        run: dotnet build RAM100_PRISM_2.csproj --configuration Release --no-restore
 
       - name: Upload build artifact
-        if: matrix.configuration == 'Release' && matrix.platform == 'AnyCPU'
         uses: actions/upload-artifact@v4
         with:
-          name: RAM2000-build-${{ matrix.platform }}
+          name: RAM2000-build
           path: |
-            **/bin/${{ matrix.platform }}/${{ matrix.configuration }}/
-            !**/bin/${{ matrix.platform }}/${{ matrix.configuration }}/**/*.pdb
+            **/bin/AnyCPU/Release/
+            !**/*.pdb
           retention-days: 30
